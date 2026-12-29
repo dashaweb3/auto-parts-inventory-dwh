@@ -49,7 +49,7 @@ moves.append({
 for i in range(1, 501):
     curr_date = start_date + timedelta(days=random.randint(0, 350))
     sku = random.choice(skus_active)
-    m_type = random.choice(["Приход", "Приход", "Отгрузка", "Отгрузка", "Отгрузка"])
+    m_type = random.choice(["Приход", "Приход", "Приход", "Отгрузка", "Отгрузка"])
     doc_q = random.randint(10, 100)
     fact_q = doc_q - random.randint(1, 4) if (m_type == "Приход" and random.random() < 0.15) else doc_q
 
