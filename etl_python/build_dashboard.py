@@ -1,5 +1,6 @@
 import pandas as pd
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 from sqlalchemy import create_engine
 
 DB_USER = "postgres"
@@ -40,13 +41,20 @@ for bar, status in zip(bars1, df["inventory_status"]):
     ax1.text(width + (ax1.get_xlim()[1] * 0.02), bar.get_y() + bar.get_height()/2,
              label_text, va="center", fontsize=9, fontweight="bold", color="#222222")
 
+# Легенда для левого графика
+legend_left = [
+    Patch(facecolor="#2A9D8F", label="Норма (оборачиваемый запас)"),
+    Patch(facecolor="#E63946", label="Неликвид (> 90 дней без продаж)")
+]
+ax1.legend(handles=legend_left, loc="lower right", frameon=True, facecolor="white", edgecolor="#CCCCCC", fontsize=9)
+
 # --- ГРАФИК 2: Накопленный недовоз при приёмке (УПД vs WMS, шт.) ---
 df_disc = df[df["total_discrepancy_qty"] < 0].copy()
 df_disc["shortage_abs"] = df_disc["total_discrepancy_qty"].abs()
 df_disc = df_disc.sort_values("shortage_abs", ascending=False)
 
 bars2 = ax2.bar(df_disc["sku_code"], df_disc["shortage_abs"], color="#E76F51", width=0.5)
-ax2.set_ylim(0, df_disc["shortage_abs"].max() * 1.2)
+ax2.set_ylim(0, df_disc["shortage_abs"].max() * 1.25)
 ax2.set_title("Накопленный недовоз от поставщиков (УПД vs WMS, шт.)", fontsize=12, fontweight="bold", pad=12)
 ax2.set_ylabel("Недовезено (штук)")
 ax2.grid(axis="y", linestyle="--", alpha=0.5)
@@ -57,9 +65,15 @@ for bar in bars2:
     ax2.text(bar.get_x() + bar.get_width()/2, height + 0.5, f"{int(height)} шт.",
              ha="center", va="bottom", fontsize=10, fontweight="bold", color="#222222")
 
+# Легенда для правого графика
+legend_right = [
+    Patch(facecolor="#E76F51", label="Расхождение УПД vs WMS (основание для акта ТОРГ-2)")
+]
+ax2.legend(handles=legend_right, loc="upper right", frameon=True, facecolor="white", edgecolor="#CCCCCC", fontsize=9)
+
 plt.suptitle("Управленческий дашборд: Здоровье запасов и контроль приёмки (dm_inventory_health)",
              fontsize=14, fontweight="bold", y=1.02)
 plt.tight_layout()
 
 plt.savefig("docs/dashboard_preview.png", bbox_inches="tight")
-print("Идеальный дашборд сохранен!")
+print("Дашборд с легендами для обоих графиков успешно сохранен!")
