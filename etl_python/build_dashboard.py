@@ -3,13 +3,16 @@ import matplotlib.pyplot as plt
 from sqlalchemy import create_engine
 
 DB_USER = "postgres"
-DB_PASSWORD = "1234" 
+DB_PASSWORD = "1234"
 DB_HOST = "localhost"
 DB_PORT = "5432"
 DB_NAME = "postgres"
 
 engine = create_engine(f"postgresql://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}")
 df = pd.read_sql("SELECT * FROM dm_inventory_health ORDER BY frozen_money_rub DESC", engine)
+
+# Убираем дубликаты по артикулу, оставляя только самую высокую (актуальную) стоимость
+df = df.drop_duplicates(subset=["sku_code"], keep="first")
 
 plt.rcParams["font.sans-serif"] = "DejaVu Sans"
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6), dpi=150)
@@ -25,7 +28,7 @@ bar_colors = [colors_status.get(st, "#457B9D") for st in df["inventory_status"]]
 
 bars1 = ax1.barh(df["product_name"], df["frozen_money_rub"] / 1000, color=bar_colors)
 ax1.invert_yaxis()
-ax1.set_xlim(0, (df["frozen_money_rub"].max() / 1000) * 1.35)
+ax1.set_xlim(0, (df["frozen_money_rub"].max() / 1000) * 1.38)
 ax1.set_title("Стоимость остатков на складе (тыс. руб.)", fontsize=12, fontweight="bold", pad=12)
 ax1.set_xlabel("Тыс. рублей")
 ax1.grid(axis="x", linestyle="--", alpha=0.5)
@@ -59,4 +62,4 @@ plt.suptitle("Управленческий дашборд: Здоровье за
 plt.tight_layout()
 
 plt.savefig("docs/dashboard_preview.png", bbox_inches="tight")
-print("Обновленный дашборд успешно сохранен!")
+print("Идеальный дашборд сохранен!")
